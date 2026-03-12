@@ -9,8 +9,12 @@ use crate::{
 };
 use crate::metadata::{MetaStringIndex, MetaItemIndex, SourcePosition};
 
+const MIN_SUPPORTED_IR_VERSION: u64 = 0;
+const MAX_SUPPORTED_IR_VERSION: u64 = 0;
+
 #[derive(Debug)]
 struct Context {
+    ir_version: Option<u64>,
     design: Design,
     meta_map: BTreeMap<usize, MetaItemIndex>,
     def_map: BTreeMap<usize, Value>,        // definition: index -> value
@@ -20,6 +24,7 @@ struct Context {
 impl Context {
     fn new(target: Option<Arc<dyn Target>>) -> Context {
         Context {
+            ir_version: None,
             design: Design::with_target(target),
             meta_map: BTreeMap::new(),
             def_map: BTreeMap::new(),
@@ -338,6 +343,28 @@ fn parse_param_value(t: &mut WithContext<impl Tokens<Item = char>, Context>) -> 
         parse_integer(t).map(ParamValue::Int),
         parse_string(t).map(ParamValue::String)
     )
+}
+
+fn parse_version(t: &mut WithContext<impl Tokens<Item = char>, Context>) -> Option<()> {
+    parse_keyword_expect(t, "version")?;
+    parse_blank(t);
+    let version: u64 = parse_integer(t)?;
+    parse_blank(t);
+    parse_newline(t)?;
+    let context = t.context_mut();
+    if context.ir_version.is_some() {
+        panic!("version header is specified more than once");
+    }
+    if !context.design.is_empty() {
+        panic!("version header must come before any definitions");
+    }
+    if !(version >= MIN_SUPPORTED_IR_VERSION && version <= MAX_SUPPORTED_IR_VERSION) {
+        panic!(
+            "unsupported version number ({version}), must be between {MIN_SUPPORTED_IR_VERSION} and {MAX_SUPPORTED_IR_VERSION} inclusive"
+        );
+    }
+    context.ir_version = Some(version);
+    Some(())
 }
 
 fn parse_target_option(t: &mut WithContext<impl Tokens<Item = char>, Context>) -> Option<(String, String)> {
@@ -1044,6 +1071,7 @@ fn parse_cell(t: &mut WithContext<impl Tokens<Item = char>, Context>) -> Option<
 fn parse_line(t: &mut WithContext<impl Tokens<Item = char>, Context>) -> bool {
     parse_blank(t);
     one_of!(t;
+        parse_version(t).is_some(),
         parse_target(t).is_some(),
         parse_metadata(t).is_some(),
         parse_io(t).is_some(),

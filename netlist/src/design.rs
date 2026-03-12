@@ -15,6 +15,8 @@ use crate::{
 use crate::metadata::{MetadataStore, MetaStringIndex, MetaItemIndex};
 use crate::smt::{SmtEngine, SmtBuilder};
 
+pub const OUTPUT_IR_VERSION: u64 = 0;
+
 /// Sea of [`Cell`]s.
 #[derive(Debug, Clone)]
 pub struct Design {
@@ -1031,6 +1033,10 @@ impl Display for Design {
                 }
                 _ => (),
             }
+        }
+
+        if !f.alternate() {
+            writeln!(f, "version #{}", OUTPUT_IR_VERSION)?;
         }
 
         if let Some(target) = self.target() {

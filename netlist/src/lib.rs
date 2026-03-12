@@ -29,7 +29,7 @@ pub use cell::{
     MemoryPortRelation, TargetCell, Instance,
 };
 pub use metadata::{MetaStringRef, MetaItem, MetaItemRef, SourcePosition};
-pub use design::{Design, CellRef, WithMetadataGuard};
+pub use design::{Design, CellRef, WithMetadataGuard, OUTPUT_IR_VERSION};
 pub use parse::{parse, ParseError};
 pub use target::{
     Target, TargetParamKind, TargetParam, TargetInput, TargetOutput, TargetIo, TargetCellPurity, TargetPrototype,

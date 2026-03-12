@@ -420,3 +420,15 @@ fn test_target() {
         "}\n",
     ));
 }
+
+#[test]
+fn test_version() {
+    let text = format!("version #{}\n", prjunnamed_netlist::OUTPUT_IR_VERSION);
+    let design = match parse(None, &text) {
+        Ok(design) => design,
+        Err(error) => panic!("{}", error),
+    };
+    // version headers are normally excluded in tests,
+    // so we use the non-alternate formatter just for this test
+    assert_eq!(format!("{design:}"), text)
+}

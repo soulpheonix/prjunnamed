@@ -3,7 +3,9 @@ Language reference
 
 Project Unnamed is based around an [intermediate representation][ir]: a kind of compiler developer readable and writable programming language designed for convenience of implementing transformations. These transformations include optimization, technology mapping, verification, and more.
 
-The Project Unnamed intermediate representation is called "Unnamed IR", and it has two forms: the in-memory form composed out of the data structures in the [prjunnamed-netlist][] crate, and the text form described in this document. The text form is a part of the public interface, and incompatible changes to it are considered breaking changes to Project Unnamed itself.
+The Project Unnamed intermediate representation is called "Unnamed IR", and it has two forms: the in-memory form composed out of the data structures in the [prjunnamed-netlist][] crate, and the text form described in this document. The text form is a part of the public interface and is [versioned](#version). incompatible changes to an existing version are considered breaking changes to Project Unnamed itself.
+
+The version described in this document is a draft of version #0.
 
 > [!WARNING]
 > This document is incomplete.
@@ -292,6 +294,21 @@ These characters may be optionally surrounded by the [whitespace](#whitespace) c
 
 The header must be located at the beginning of the file, after any initial [whitespace](#whitespace) or [comments](#comment). It describes how the remainder of the file must be interpreted.
 
+### Version {#version}
+
+```
+version #<version>
+```
+
+For example:
+
+```
+version #0
+version #1
+version #15
+```
+
+The `<version>` is a non-negative [decimal number](#decimal) that defines which version of the text ir the file was created with. There are no guarantees that a version will be compatible with another. It is expected that a version header is provided. Only one version header can be provided.
 
 ### Target specification {#target}
 
